@@ -27,7 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-const MAX_CHARS = 500;
+const MAX_CHARS = 5000;
 const MAX_IMAGE_MB = 5;
 const HASHTAG_REGEX = /#[\w\u00C0-\u024F\u0900-\u097F]+/g;
 

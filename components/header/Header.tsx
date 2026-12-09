@@ -1,13 +1,6 @@
 'use client';
 
-// ─────────────────────────────────────────────────────────────
-// Clerk auth
-// ─────────────────────────────────────────────────────────────
 import { Show, useClerk, useUser } from '@clerk/nextjs';
-
-// ─────────────────────────────────────────────────────────────
-// Icons
-// ─────────────────────────────────────────────────────────────
 import {
   Bell,
   Briefcase,
@@ -15,43 +8,18 @@ import {
   Grid3x3,
   HelpCircle,
   Home,
-  LogOut,
   Megaphone,
   MessageSquare,
-  MoreHorizontal,
-  Plus,
-  Search,
   Settings,
-  User,
   Users,
 } from 'lucide-react';
-
-// ─────────────────────────────────────────────────────────────
-// Next.js
-// ─────────────────────────────────────────────────────────────
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-
-// ─────────────────────────────────────────────────────────────
-// Toast
-// ─────────────────────────────────────────────────────────────
 import { toast } from 'sonner';
 
-// ─────────────────────────────────────────────────────────────
-// UI components
-// ─────────────────────────────────────────────────────────────
+import MobileNav from '@/components/header/MobileNav'; // 👈 Import new MobileNav
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
 
 /* ═════════════════════════════════════════════════════════════
@@ -73,47 +41,27 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 function comingSoon(name?: string) {
-  toast.info(name ? `${name} is coming soon 🚀` : 'Coming soon 🚀', {
-    description: "We're working on it — stay tuned!",
-  });
+  toast.info(name ? `${name} is coming soon 🚀` : 'Coming soon 🚀');
 }
 
 /* ═════════════════════════════════════════════════════════════
-   AUTH BUTTONS
+   AUTH BUTTONS (Desktop)
    ═════════════════════════════════════════════════════════════ */
-function AuthButtons({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
+function AuthButtons() {
   const { openSignIn, openSignUp } = useClerk();
-  const sizeClasses =
-    size === 'lg' ? 'h-10 px-6 text-sm w-full' : 'h-8 px-4 text-sm';
-
   return (
-    <div
-      className={cn(
-        'flex items-center gap-2',
-        size === 'lg' && 'flex-col w-full'
-      )}
-    >
+    <div className="flex items-center gap-2">
       <button
         type="button"
         onClick={() => openSignIn()}
-        className={cn(
-          sizeClasses,
-          'rounded-full font-semibold border border-[#0A66C2]',
-          'text-[#0A66C2] bg-white hover:bg-blue-50',
-          'transition-colors whitespace-nowrap'
-        )}
+        className="h-8 px-4 text-sm rounded-full font-semibold border border-[#0A66C2] text-[#0A66C2] bg-white hover:bg-blue-50 transition-colors"
       >
         Sign in
       </button>
       <button
         type="button"
         onClick={() => openSignUp()}
-        className={cn(
-          sizeClasses,
-          'rounded-full font-semibold border border-[#0A66C2]',
-          'bg-[#0A66C2] text-white hover:bg-[#004182]',
-          'transition-colors whitespace-nowrap'
-        )}
+        className="h-8 px-4 text-sm rounded-full font-semibold bg-[#0A66C2] text-white hover:bg-[#004182] transition-colors"
       >
         Join now
       </button>
@@ -160,13 +108,13 @@ function DesktopNavItem({ item, active }: { item: NavItem; active: boolean }) {
   const baseClass =
     'group relative flex flex-col items-center justify-center h-full min-w-[80px] px-2 transition-colors';
 
-  if (item.href) {
+  if (item.href)
     return (
       <Link href={item.href} className={baseClass}>
         {content}
       </Link>
     );
-  }
+
   return (
     <button
       type="button"
@@ -353,241 +301,18 @@ function MeDropdown() {
 }
 
 /* ═════════════════════════════════════════════════════════════
-   BUSINESS / ADVERTISE MENU
-   ═════════════════════════════════════════════════════════════ */
-function BusinessMenuItem({
-  icon: Icon,
-  label,
-  withChevron = false,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  withChevron?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => comingSoon(label)}
-      className="group flex flex-col items-center justify-center h-full min-w-[80px] px-2 text-gray-600 hover:text-black transition-colors"
-    >
-      <Icon className="h-[22px] w-[22px]" />
-      <span className="text-[11px] mt-0.5 flex items-center gap-0.5 leading-tight text-center">
-        {label} {withChevron && <ChevronDown className="h-3 w-3" />}
-      </span>
-    </button>
-  );
-}
-
-/* ═════════════════════════════════════════════════════════════
-   MOBILE NAV LINK
-   ═════════════════════════════════════════════════════════════ */
-function MobileNavLink({ item, active }: { item: NavItem; active: boolean }) {
-  const Icon = item.icon;
-  const baseClass = cn(
-    'relative flex flex-col items-center justify-center gap-1 p-3 rounded-lg transition-colors',
-    active ? 'text-black' : 'text-gray-600 hover:text-black hover:bg-gray-50'
-  );
-
-  const inner = (
-    <>
-      <div className="relative">
-        <Icon className="h-6 w-6" />
-        {item.badge ? (
-          <span className="absolute -top-1.5 -right-2 bg-red-600 text-white text-[9px] font-semibold rounded-full min-w-[14px] h-3.5 flex items-center justify-center px-1 leading-none">
-            {item.badge}
-          </span>
-        ) : null}
-      </div>
-      <span className="text-[11px] font-medium">{item.label}</span>
-    </>
-  );
-
-  if (item.href)
-    return (
-      <Link href={item.href} className={baseClass}>
-        {inner}
-      </Link>
-    );
-  return (
-    <button
-      type="button"
-      onClick={() => comingSoon(item.label)}
-      className={baseClass}
-    >
-      {inner}
-    </button>
-  );
-}
-
-/* ═════════════════════════════════════════════════════════════
-   HEADER
+   MAIN HEADER COMPONENT
    ═════════════════════════════════════════════════════════════ */
 export default function Header() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { user } = useUser();
-  const { signOut } = useClerk();
-
-  const handleSignOut = async () => {
-    try {
-      await signOut();
-      router.push('/');
-    } catch (err) {
-      toast.error('Failed to sign out');
-    }
-  };
 
   return (
     <>
-      {/* ═════════════════════════════════════════════════════════
-          MOBILE HEADER
-          ═════════════════════════════════════════════════════════ */}
-      <header className="sticky top-0 z-40 md:hidden bg-white border-b border-gray-200">
-        <div className="flex items-center gap-2 px-3 h-14">
-          <Link href="/" className="shrink-0" aria-label="Home">
-            <div className="w-8 h-8 bg-[#0A66C2] rounded flex items-center justify-center">
-              <span className="text-white font-bold text-[15px] tracking-tighter leading-none mt-0.5">
-                ni
-              </span>
-            </div>
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => comingSoon('Search')}
-            className="flex-1 flex items-center gap-2 rounded bg-[#EEF3F8] px-3 py-1.5 text-left"
-          >
-            <Search className="h-4 w-4 text-gray-600 shrink-0" />
-            <span className="text-sm text-gray-600 truncate">Search</span>
-          </button>
-
-          {/* ✅ UPDATED: Removed redirect, opens the Post Modal via custom event */}
-          <Button
-            onClick={() => {
-              window.dispatchEvent(new Event('open-create-post'));
-            }}
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 rounded-full text-gray-600 hover:bg-gray-100 hover:text-black shrink-0"
-            aria-label="Create new post"
-          >
-            <Plus className="h-5 w-5" />
-          </Button>
-
-          <Drawer>
-            <DrawerTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-full text-gray-600 hover:bg-gray-100 hover:text-black shrink-0"
-                aria-label="More options"
-              >
-                <MoreHorizontal className="h-5 w-5" />
-              </Button>
-            </DrawerTrigger>
-
-            <DrawerContent className="rounded-t-2xl max-h-[85vh] flex flex-col">
-              <DrawerHeader className="text-left border-b shrink-0 pb-3">
-                <DrawerTitle className="text-base font-semibold">
-                  Menu
-                </DrawerTitle>
-              </DrawerHeader>
-
-              <div className="overflow-y-auto flex-1">
-                <Show when="signed-in">
-                  <div className="px-4 py-4 border-b flex items-center gap-3 bg-gray-50/50">
-                    <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
-                      <AvatarImage src={user?.imageUrl} />
-                      <AvatarFallback className="bg-[#0A66C2] text-white">
-                        {user?.firstName?.[0]}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-gray-900 truncate">
-                        {user?.firstName} {user?.lastName}
-                      </p>
-                      <p className="text-xs text-gray-500 truncate">
-                        {user?.primaryEmailAddress?.emailAddress}
-                      </p>
-                    </div>
-                  </div>
-                </Show>
-
-                <div className="grid grid-cols-5 gap-1 px-3 py-4 border-b">
-                  {NAV_ITEMS.map(item => (
-                    <MobileNavLink
-                      key={item.label}
-                      item={item}
-                      active={!!item.href && pathname === item.href}
-                    />
-                  ))}
-                </div>
-
-                <div className="px-3 py-2 space-y-0.5">
-                  <Show when="signed-in">
-                    <button
-                      type="button"
-                      onClick={() => router.push('/static_profile')}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 text-left text-gray-700"
-                    >
-                      <User className="h-5 w-5 text-gray-500" />
-                      <span className="text-sm font-medium">View Profile</span>
-                    </button>
-                  </Show>
-
-                  <button
-                    type="button"
-                    onClick={() => router.push('/settings/privacy')}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 text-left text-gray-700"
-                  >
-                    <Settings className="h-5 w-5 text-gray-500" />
-                    <span className="text-sm font-medium">
-                      Settings & Privacy
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => router.push('/help')}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 text-left text-gray-700"
-                  >
-                    <HelpCircle className="h-5 w-5 text-gray-500" />
-                    <span className="text-sm font-medium">Help Center</span>
-                  </button>
-
-                  <Show when="signed-in">
-                    <button
-                      type="button"
-                      onClick={handleSignOut}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-red-50 text-left text-red-600 mt-1 border-t border-gray-100"
-                    >
-                      <LogOut className="h-5 w-5" />
-                      <span className="text-sm font-medium">Sign out</span>
-                    </button>
-                  </Show>
-                </div>
-              </div>
-
-              <DrawerFooter className="border-t shrink-0 py-3">
-                <Show when="signed-out">
-                  <AuthButtons size="lg" />
-                </Show>
-                <DrawerClose asChild>
-                  <Button
-                    variant="outline"
-                    className="rounded-full w-full mt-2"
-                  >
-                    Close
-                  </Button>
-                </DrawerClose>
-              </DrawerFooter>
-            </DrawerContent>
-          </Drawer>
-        </div>
-      </header>
+      {/* Mobile Component (Top Bar + Bottom Nav) */}
+      <MobileNav />
 
       {/* ═════════════════════════════════════════════════════════
-          DESKTOP HEADER
+          DESKTOP HEADER (Unchanged)
           ═════════════════════════════════════════════════════════ */}
       <header className="sticky top-0 z-40 hidden md:block bg-white border-b border-gray-200">
         <div className="max-w-[1128px] mx-auto flex items-center gap-2 h-14 px-4">
@@ -604,7 +329,7 @@ export default function Header() {
             onClick={() => comingSoon('Search')}
             className="flex items-center gap-2 rounded bg-[#EEF3F8] hover:bg-[#DDE7F1] transition-colors px-3 w-64 h-8 text-left shrink-0"
           >
-            <Search className="h-4 w-4 text-gray-600 shrink-0" />
+            <SearchIcon className="h-4 w-4 text-gray-600 shrink-0" />
             <span className="text-sm text-gray-600 truncate">Search</span>
           </button>
 
@@ -639,5 +364,31 @@ export default function Header() {
         </div>
       </header>
     </>
+  );
+}
+
+// Chhota sa helper component Search ke liye
+import { Search as SearchIcon } from 'lucide-react';
+
+function BusinessMenuItem({
+  icon: Icon,
+  label,
+  withChevron = false,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  withChevron?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => comingSoon(label)}
+      className="group flex flex-col items-center justify-center h-full min-w-[80px] px-2 text-gray-600 hover:text-black transition-colors"
+    >
+      <Icon className="h-[22px] w-[22px]" />
+      <span className="text-[11px] mt-0.5 flex items-center gap-0.5 leading-tight text-center">
+        {label} {withChevron && <ChevronDown className="h-3 w-3" />}
+      </span>
+    </button>
   );
 }

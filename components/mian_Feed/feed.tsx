@@ -15,10 +15,12 @@ export default async function Feed() {
   const posts = await Post.getAllPost();
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 lg:gap-6 pt-4 pb-12">
+    // ✅ MAGIC FIX: 'items-start' add kiya gaya hai taaki sidebars stretch na hon aur sticky properly kaam kare.
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 lg:gap-6 pt-4 pb-12 items-start w-full">
       {/* ============ LEFT SIDEBAR — User Info ============ */}
-      <aside className="hidden md:block md:col-span-3">
-        <div className="sticky top-20 space-y-3">
+      {/* ✅ Left Sidebar bhi sticky hai */}
+      <aside className="hidden md:block md:col-span-3 sticky top-20 h-fit">
+        <div className="space-y-3">
           <Show when={'signed-in'}>
             <UserInformation posts={posts} />
           </Show>
@@ -35,15 +37,15 @@ export default async function Feed() {
           </div>
         </Show>
 
-        {/* PostFeed ko internally bhi space chahiye — neeche note dekho */}
         <PostFeed posts={posts} />
 
         <ReloadPostsButton />
       </div>
 
       {/* ============ RIGHT SIDEBAR — Widget ============ */}
-      <aside className="hidden lg:block lg:col-span-3">
-        <div className="sticky top-20 space-y-3">
+      {/* ✅ Right Sidebar bhi sticky hai, aur inner scroll hata diya gaya hai */}
+      <aside className="hidden lg:block lg:col-span-3 sticky top-20 h-fit">
+        <div className="space-y-3 pb-6">
           <Widget />
         </div>
       </aside>
