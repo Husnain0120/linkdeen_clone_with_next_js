@@ -22,7 +22,7 @@ export default async function Feed() {
       <aside className="hidden md:block md:col-span-3 sticky top-20 h-fit">
         <div className="space-y-3">
           <Show when={'signed-in'}>
-            <UserInformation posts={posts} />
+            <UserInformation />
           </Show>
         </div>
       </aside>

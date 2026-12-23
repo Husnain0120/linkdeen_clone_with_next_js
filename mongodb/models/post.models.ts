@@ -11,8 +11,19 @@ export interface IpostBase {
   likes?: string; // Array of users who liked the post
 }
 
-// Interface for a full Post document, extending the base interface
-export interface IPost extends IpostBase, Document {
+// Interface for a full Post document, extending the base interface.
+//
+// 🔧 FIX: pass the _id type as the first generic of `Document`,
+// i.e. `Document<mongoose.Types.ObjectId | string>`.
+//
+// Why: `Document` (with no type arg) types `_id` strictly as
+// `mongoose.Types.ObjectId`. Overriding it to `ObjectId | string`
+// in a subtype widens the property, which TS rejects. Passing the
+// union as the generic makes `Document._id` already equal
+// `ObjectId | string`, so our `_id` declaration is compatible —
+// no `any`, and ESLint's no-explicit-any rule is satisfied.
+export interface IPost
+  extends IpostBase, Document<mongoose.Types.ObjectId | string> {
   _id: mongoose.Types.ObjectId | string;
   createdAt: Date; // Automatically generated timestamp when the post is created
   updatedAt: Date; // Automatically generated timestamp when the post is updated

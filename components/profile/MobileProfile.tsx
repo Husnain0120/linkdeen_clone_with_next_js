@@ -1,6 +1,6 @@
 'use client';
 
-import VerifiedBadge from '@/components/instagram-verified-badge';
+import VerifiedBadge from '@/components/premiumBadge/instagram-verified-badge';
 import PremiumButton from '@/components/PremiumButton'; // ✅ Import Premium Button
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {

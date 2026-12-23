@@ -317,8 +317,8 @@ export default function Header() {
       <header className="sticky top-0 z-40 hidden md:block bg-white border-b border-gray-200">
         <div className="max-w-[1128px] mx-auto flex items-center gap-2 h-14 px-4">
           <Link href="/" className="shrink-0 mr-1" aria-label="Home">
-            <div className="w-8 h-8 bg-[#0A66C2] rounded-full flex items-center justify-center">
-              <span className="text-white font-bold text-[15px] tracking-tighter leading-none mt-0.5">
+            <div className="w-8 h-8 bg-[#0A66C2]  flex items-center justify-center rounded-sm">
+              <span className="text-white font-bold text-[30px]  tracking-tighter leading-none ">
                 ni
               </span>
             </div>
@@ -327,9 +327,9 @@ export default function Header() {
           <button
             type="button"
             onClick={() => comingSoon('Search')}
-            className="flex items-center gap-2 rounded bg-[#EEF3F8] hover:bg-[#DDE7F1] transition-colors px-3 w-64 h-8 text-left shrink-0"
+            className="flex items-center gap-2  bg-[#EEF3F8] hover:bg-[#DDE7F1] transition-colors px-3 w-64 h-8 text-left shrink-0 rounded-2xl"
           >
-            <SearchIcon className="h-4 w-4 text-gray-600 shrink-0" />
+            <SearchIcon className="h-4 w-4 text-gray-600 shrink-0 " />
             <span className="text-sm text-gray-600 truncate">Search</span>
           </button>
 

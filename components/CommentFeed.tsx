@@ -2,7 +2,7 @@
 
 import { IPostDocument } from '@/mongodb/models/post.models';
 import ReactTimeago from 'react-timeago';
-import VerifiedBadge from './instagram-verified-badge';
+import VerifiedBadge from './premiumBadge/instagram-verified-badge';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 const CommentFeed = ({ post }: { post: IPostDocument }) => {

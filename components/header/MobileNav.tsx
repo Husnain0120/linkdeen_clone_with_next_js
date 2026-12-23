@@ -83,7 +83,7 @@ export default function MobileNav() {
         <div className="flex items-center gap-3 px-3 h-14">
           <Link href="/" className="shrink-0" aria-label="Home">
             <div className="w-8 h-8 bg-[#0A66C2] rounded flex items-center justify-center">
-              <span className="text-white font-bold text-[15px] tracking-tighter leading-none mt-0.5">
+              <span className="text-white font-bold text-[25px] tracking-tighter leading-none mt-0.5">
                 ni
               </span>
             </div>
@@ -92,7 +92,7 @@ export default function MobileNav() {
           <button
             type="button"
             onClick={() => comingSoon('Search')}
-            className="flex-1 flex items-center gap-2 rounded bg-[#EEF3F8] px-3 py-1.5 text-left"
+            className="flex-1 flex items-center gap-2  bg-[#EEF3F8] px-3 py-1.5 text-left rounded-2xl"
           >
             <Search className="h-4 w-4 text-gray-600 shrink-0" />
             <span className="text-sm text-gray-600 truncate">Search</span>
@@ -103,7 +103,7 @@ export default function MobileNav() {
             className="relative h-9 w-9 rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-100 shrink-0"
           >
             <Bell className="h-5 w-5" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-600 rounded-full border border-white" />
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-600 rounded-full border border-white"></span>
           </button>
         </div>
       </header>

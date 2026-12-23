@@ -9,8 +9,8 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import ReactTimeago from 'react-timeago';
 import { toast } from 'sonner';
-import VerifiedBadge from './instagram-verified-badge';
 import PostOptions from './PostOptions';
+import GoldenVerifiedBadge from './premiumBadge/GoldenBadge';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -89,7 +89,8 @@ const Post = ({ post }: { post: IPostDocument }) => {
             <span className="font-semibold text-sm md:text-base text-gray-900 truncate">
               {post.user.firstName} {post.user.lastName}
             </span>
-            <VerifiedBadge size={14} />
+            <GoldenVerifiedBadge />
+            {/* <VerifiedBadge size={14} /> */}
             {isAuthor && (
               <Badge
                 variant="secondary"

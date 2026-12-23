@@ -10,44 +10,58 @@ export default async function createCommentAction(
   postId: string,
   formData: FormData
 ) {
-  const user = await currentUser(); // If user is not authenticated, throw an error\
-  console.log(user);
-  console.log(user); // if (!user?.id) {
-  //   throw new Error("User not authenticated");
-  // }
-  const commentInput = formData.get('commentInput') as string;
-
-  if (!postId) throw new Error('Post id is required');
-  if (!commentInput) throw new Error('Comment input is required');
-
-  const userDB: IUser = {
-    userId: user?.id || '',
-    userImage: user?.imageUrl || '',
-    firstName: user?.firstName || '',
-    lastName: user?.lastName || '',
-  };
-
-  // const body: AddCommentRequestBody = {
-  //   user: userDB,
-  //   text: commentInput,
-  // };
-
-  const post = await Post.findById(postId);
-
-  if (!post) {
-    throw new Error('Post not found');
-  }
-
-  const comment: ICommentBase = {
-    user: userDB,
-    text: commentInput,
-  };
-
   try {
+    const user = await currentUser();
+
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    const commentInput = formData.get('commentInput') as string;
+
+    if (!postId) {
+      throw new Error('Post id is required');
+    }
+
+    if (!commentInput?.trim()) {
+      throw new Error('Comment input is required');
+    }
+
+    const userDB: IUser = {
+      userId: user.id,
+      userImage: user.imageUrl || '',
+      firstName: user.firstName || '',
+      lastName: user.lastName || '',
+    };
+
+    const post = await Post.findById(postId);
+
+    if (!post) {
+      throw new Error('Post not found');
+    }
+
+    const comment: ICommentBase = {
+      user: userDB,
+      text: commentInput.trim(),
+    };
+
     await post.commentOnPost(comment);
+
     revalidatePath('/');
-  } catch (error) {
-    console.log(error.message);
-    throw new Error('An error occurred while adding the comment');
+
+    return {
+      success: true,
+      message: 'Comment added successfully',
+    };
+  } catch (error: unknown) {
+    console.error('Create Comment Error:', error);
+
+    return {
+      success: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred while adding the comment',
+    };
   }
 }

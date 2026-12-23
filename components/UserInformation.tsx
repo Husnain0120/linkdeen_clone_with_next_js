@@ -1,5 +1,6 @@
 import PremiumButton from '@/components/PremiumButton'; // ✅ Import naya button
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+//import { IPostDocument } from '@/mongodb/models/post.models';
 import { Show } from '@clerk/nextjs';
 import { currentUser } from '@clerk/nextjs/server';
 import { ChevronRight, GraduationCap } from 'lucide-react';

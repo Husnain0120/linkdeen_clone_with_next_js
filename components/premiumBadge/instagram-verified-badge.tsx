@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 interface VerifiedBadgeProps extends React.SVGProps<SVGSVGElement> {
   size?: number;
@@ -8,9 +8,9 @@ interface VerifiedBadgeProps extends React.SVGProps<SVGSVGElement> {
 
 export default function VerifiedBadge({
   size = 16,
-  color = "#0095F6",
-  tickColor = "white",
-  className = "",
+  color = '#0095F6',
+  tickColor = 'white',
+  className = '',
   ...props
 }: VerifiedBadgeProps) {
   const scaleFactor = size / 16;

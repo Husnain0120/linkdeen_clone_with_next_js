@@ -10,35 +10,46 @@ import { randomUUID } from 'crypto';
 import { revalidatePath } from 'next/cache';
 
 export default async function createPostAction(formData: FormData) {
+  // Get the authenticated user session (Clerk)
   const user2 = await auth();
   console.log(user2);
+
+  // Get the full current user object from Clerk
   const user = await currentUser();
   console.log('User: ', user);
 
-  // if (!user) {
-  //   throw new Error("User not Authenticated");
-  // }
+  // Guard against unauthenticated users.
+  // This also narrows `user` from `User | null` to `User`,
+  // so `user.id` is `string` (not `string | undefined`).
+  if (!user) {
+    throw new Error('User not Authenticated');
+  }
 
+  // Extract form fields
   const postInput = formData.get('postInput') as string;
   const image = formData.get('image') as File;
 
   let image_Url: string | undefined;
 
+  // Nothing to post if there is no text
   if (!postInput) {
     return;
   }
 
-  // Define user
+  // Build the user object stored with the post
+  // (user is guaranteed non-null here after the guard above)
   const userDB: IUser = {
-    userId: user?.id,
-    userImage: user?.imageUrl,
-    firstName: user?.firstName || '',
-    lastName: user?.lastName || '',
+    userId: user.id,
+    userImage: user.imageUrl || '',
+    firstName: user.firstName || '',
+    lastName: user.lastName || '',
   };
 
   try {
     if (image && image.size > 0) {
-      // 1. Upload image if there is one
+      // ------------------------------------------------------------
+      // 1. Upload image to Azure Blob Storage (only if an image exists)
+      // ------------------------------------------------------------
       console.log('Uploading image to Azure Blob Storage...', image);
 
       const accountName = process.env.AZURE_STORAGE_NAME;
@@ -56,14 +67,16 @@ export default async function createPostAction(formData: FormData) {
       const containerClient =
         blobServiceClient.getContainerClient(containerName);
 
+      // Unique file name using UUID + timestamp
       const timestamp = new Date().getTime();
       const file_name = `${randomUUID()}_${timestamp}.png`;
 
       const blockBlobClient = containerClient.getBlockBlobClient(file_name);
 
+      // Convert File -> ArrayBuffer for upload
       const imageBuffer = await image.arrayBuffer();
 
-      // Upload the image to Azure Blob Storage with the correct content type
+      // Upload the image with the correct content type
       const res = await blockBlobClient.uploadData(imageBuffer, {
         blobHTTPHeaders: {
           blobContentType: image.type, // Set the correct MIME type
@@ -75,27 +88,39 @@ export default async function createPostAction(formData: FormData) {
 
       console.log('File uploaded successfully!', image_Url);
 
-      // 2. Create post in the database with the image
-      const body: AddPostRequestBody = {
+      // ------------------------------------------------------------
+      // 2. Create the post in the database (with image)
+      // ------------------------------------------------------------
+      // Use `satisfies` instead of a type annotation so TS keeps the
+      // inferred type (string | undefined) rather than widening to
+      // (string | null | undefined), which Mongoose rejects.
+      const body = {
         text: postInput,
-        imageUrl: image_Url, // Use the uploaded image URL
+        imageUrl: image_Url,
         user: userDB,
-      };
+      } satisfies AddPostRequestBody;
+
       await Post.create(body);
     } else {
-      // 1. Create post in the database without an image
-      const body: AddPostRequestBody = {
+      // ------------------------------------------------------------
+      // 1. Create the post in the database (without an image)
+      // ------------------------------------------------------------
+      // Use `satisfies` here too so the shape is validated against
+      // AddPostRequestBody without widening the inferred type.
+      const body = {
         user: userDB,
         text: postInput,
-      };
+      } satisfies AddPostRequestBody;
+
       await Post.create(body);
     }
   } catch (error) {
-    console.error('Failed to create post', error); // Log the error for debugging
-    throw new Error('Failed to create Post'); // Generic error for the user
+    // Log the real error for debugging
+    console.error('Failed to create post', error);
+    // Throw a generic error for the user
+    throw new Error('Failed to create Post');
   }
 
-  // Revalidate data path if needed
-  // revalidatedatapath("/");
+  // Revalidate the home page so the new post appears
   revalidatePath('/');
 }
