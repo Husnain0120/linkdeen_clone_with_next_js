@@ -1,12 +1,11 @@
 'use server';
 
 import { AddPostRequestBody } from '@/app/api/posts/route';
-import { containerName, generateSASToken } from '@/lib/generateSASToken';
+// import { generateSASToken } from '@/lib/generateSASToken';
 import { Post } from '@/mongodb/models/post.models';
 import { IUser } from '@/types/user.type';
-import { BlobServiceClient } from '@azure/storage-blob';
+
 import { auth, currentUser } from '@clerk/nextjs/server';
-import { randomUUID } from 'crypto';
 import { revalidatePath } from 'next/cache';
 
 export default async function createPostAction(formData: FormData) {
@@ -52,39 +51,19 @@ export default async function createPostAction(formData: FormData) {
       // ------------------------------------------------------------
       console.log('Uploading image to Azure Blob Storage...', image);
 
-      const accountName = process.env.AZURE_STORAGE_NAME;
-      const sasToken = await generateSASToken(); // Get the SAS token
+      // const accountName = process.env.AZURE_STORAGE_NAME;
+      // const sasToken = await generateSASToken(); // Get the SAS token
 
-      if (!sasToken) {
-        throw new Error('Failed to generate SAS token');
-      }
-
-      // BlobServiceClient with SAS token appended to the URL
-      const blobServiceClient = new BlobServiceClient(
-        `https://${accountName}.blob.core.windows.net?${sasToken}`
-      );
-
-      const containerClient =
-        blobServiceClient.getContainerClient(containerName);
+      // if (!sasToken) {
+      //   throw new Error('Failed to generate SAS token');
+      // }
 
       // Unique file name using UUID + timestamp
-      const timestamp = new Date().getTime();
-      const file_name = `${randomUUID()}_${timestamp}.png`;
-
-      const blockBlobClient = containerClient.getBlockBlobClient(file_name);
+      // const timestamp = new Date().getTime();
+      // const file_name = `${randomUUID()}_${timestamp}.png`;
 
       // Convert File -> ArrayBuffer for upload
-      const imageBuffer = await image.arrayBuffer();
-
-      // Upload the image with the correct content type
-      const res = await blockBlobClient.uploadData(imageBuffer, {
-        blobHTTPHeaders: {
-          blobContentType: image.type, // Set the correct MIME type
-        },
-      });
-
-      // The URL of the uploaded image
-      image_Url = res._response.request.url;
+      // const imageBuffer = await image.arrayBuffer();
 
       console.log('File uploaded successfully!', image_Url);
 
