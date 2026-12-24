@@ -94,7 +94,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#0A66C2',
+  themeColor: '#ECC068',
 };
 
 /* ---------- Layout ---------- */
